@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sentinel-V Futuristic Console</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+
+<style>
+:root{
+--bg:#04070f;
+--panel:#0b1224cc;
+--line:#1df2ff;
+--danger:#ff3b3b;
+--warn:#ffc857;
+--ok:#00ffa6;
+}
+
+*{box-sizing:border-box;margin:0;padding:0}
+
+body{
+background:radial-gradient(circle at 20% 20%,#0a1630,transparent 40%),
+radial-gradient(circle at 80% 80%,#071a2a,transparent 40%),
+var(--bg);
+font-family:Orbitron, sans-serif;
+color:white;
+height:100vh;
+overflow:hidden;
+}
+
+/* HUD grid */
+body:before{
+content:"";
+position:fixed;
+inset:0;
+background-image:linear-gradient(var(--line) 1px,transparent 1px),
+linear-gradient(90deg,var(--line) 1px,transparent 1px);
+background-size:60px 60px;
+opacity:.06;
+pointer-events:none;
+}
+
+header{
+display:flex;
+justify-content:space-between;
+align-items:center;
+padding:18px 30px;
+border-bottom:1px solid #1df2ff33;
+background:#050b18cc;
+backdrop-filter:blur(10px);
+}
+
+.title{
+font-size:22px;
+letter-spacing:2px;
+background:linear-gradient(90deg,#1df2ff,#7b61ff);
+-webkit-background-clip:text;
+-webkit-text-fill-color:transparent;
+}
+
+.status-light{
+width:14px;height:14px;border-radius:50%;
+background:var(--ok);
+box-shadow:0 0 12px var(--ok);
+animation:pulse 2s infinite;
+}
+
+@keyframes pulse{50%{opacity:.4}}
+
+.main{
+display:grid;
+grid-template-columns:1fr 380px;
+gap:18px;
+padding:18px;
+height:calc(100vh - 70px);
+}
+
+.panel{
+background:var(--panel);
+border:1px solid #1df2ff33;
+border-radius:14px;
+backdrop-filter:blur(18px);
+position:relative;
+overflow:hidden;
+}
+
+.panel:before{
+content:"";
+position:absolute;
+inset:0;
+border-radius:14px;
+padding:1px;
+background:linear-gradient(120deg,transparent,#1df2ff66,transparent);
+-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
+-webkit-mask-composite:xor;
+mask-composite:exclude;
+animation:borderMove 6s linear infinite;
+}
+
+@keyframes borderMove{
+0%{background-position:0 0}
+100%{background-position:300% 0}
+}
+
+/* VIDEO */
+.video{
+height:100%;
+display:flex;
+flex-direction:column;
+}
+
+.video img{
+width:100%;
+height:100%;
+object-fit:cover;
+}
+
+.hud-label{
+position:absolute;
+top:12px;
+left:12px;
+font-size:12px;
+letter-spacing:2px;
+color:#1df2ff;
+}
+
+.scan{
+position:absolute;
+height:2px;width:100%;
+background:linear-gradient(90deg,transparent,#1df2ff,transparent);
+animation:scan 3s linear infinite;
+}
+
+@keyframes scan{
+from{top:0}
+to{top:100%}
+}
+
+/* RIGHT SIDE */
+.side{
+display:flex;
+flex-direction:column;
+gap:18px;
+}
+
+.card{
+padding:18px;
+}
+
+.card h3{
+font-size:14px;
+margin-bottom:10px;
+color:#1df2ff;
+letter-spacing:1px;
+}
+
+.stat{
+display:flex;
+justify-content:space-between;
+margin:8px 0;
+font-family:"JetBrains Mono";
+font-size:13px;
+}
+
+.meter{
+height:16px;
+border-radius:20px;
+background:#071427;
+overflow:hidden;
+margin-top:12px;
+}
+
+.meter span{
+display:block;height:100%;
+background:linear-gradient(90deg,#00ffa6,#1df2ff);
+width:30%;
+animation:meterMove 4s infinite alternate;
+}
+
+@keyframes meterMove{to{width:85%}}
+
+/* CHART */
+.chart{
+height:140px;
+display:flex;
+align-items:flex-end;
+gap:6px;
+}
+
+.bar{
+flex:1;
+background:linear-gradient(#1df2ff,#7b61ff);
+animation:barAnim 2s infinite alternate;
+}
+
+@keyframes barAnim{from{height:20%}to{height:90%}}
+
+/* BUTTON */
+.btn{
+margin-top:12px;
+padding:14px;
+border:none;
+width:100%;
+background:linear-gradient(90deg,#ff3b3b,#ff7b7b);
+color:white;
+font-weight:700;
+letter-spacing:2px;
+border-radius:10px;
+cursor:pointer;
+box-shadow:0 0 18px #ff3b3b88;
+transition:.25s;
+}
+
+.btn:hover{transform:scale(1.05)}
+
+</style>
+</head>
+
+<body>
+
+<header>
+<div class="title">SENTINEL‑V CONTROL CORE</div>
+<div class="status-light"></div>
+</header>
+
+<div class="main">
+
+<!-- VIDEO PANEL -->
+<div class="panel video">
+<div class="hud-label">LIVE VISION FEED</div>
+<img src="/video_feed">
+<div class="scan"></div>
+</div>
+
+<!-- SIDE PANEL -->
+<div class="side">
+
+<div class="panel card">
+<h3>SYSTEM TELEMETRY</h3>
+<div class="stat"><span>Status</span><span id="status">INITIALIZING</span></div>
+<div class="stat"><span>Detections</span><span id="det">0</span></div>
+<div class="stat"><span>Shutdowns</span><span id="shut">0</span></div>
+<div class="meter"><span></span></div>
+</div>
+
+<div class="panel card">
+<h3>THREAT ANALYTICS</h3>
+<canvas id="chart" height="140"></canvas>
+<div class="bar"></div>
+<div class="bar"></div>
+<div class="bar"></div>
+<div class="bar"></div>
+<div class="bar"></div>
+</div>
+</div>
+
+<div class="panel card">
+<h3>CONTROL</h3>
+<button class="btn" onclick="toggleStop()">EMERGENCY STOP</button>
+</div>
+
+</div>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+let ctx=document.getElementById('chart').getContext('2d');
+let chart=new Chart(ctx,{type:'bar',data:{labels:[],datasets:[{label:'Detections',data:[]}]},options:{responsive:true,plugins:{legend:{display:false}},scales:{x:{ticks:{color:'#1df2ff'}},y:{ticks:{color:'#1df2ff'}}}}});
+
+let lastStatus="";
+let alarm=new Audio("https://actions.google.com/sounds/v1/alarms/alarm_clock.ogg");
+alarm.loop=true;
+
+function poll(){
+fetch('/api/status').then(r=>r.json()).then(d=>{
+let s=d.status;
+document.getElementById('status').textContent=s;
+
+if(s.includes('SHUTDOWN') && lastStatus!==s){alarm.play();}
+if(!s.includes('SHUTDOWN')) alarm.pause();
+
+lastStatus=s;
+});
+
+fetch('/api/stats').then(r=>r.json()).then(d=>{
+document.getElementById('det').textContent=d.total_detections;
+document.getElementById('shut').textContent=d.total_shutdowns;
+
+// update chart
+let t=new Date().toLocaleTimeString();
+chart.data.labels.push(t);
+chart.data.datasets[0].data.push(d.total_detections);
+
+if(chart.data.labels.length>8){
+chart.data.labels.shift();
+chart.data.datasets[0].data.shift();
+}
+chart.update();
+});
+}
+
+setInterval(poll,1500);
+poll();
+
+function toggleStop(){
+fetch('/api/emergency_stop',{method:'POST'});
+}
+</script>
+
+</body>
+</html>
